@@ -1,0 +1,36 @@
+
+# Python virtual environment
+.venv/
+venv/
+env/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Generated reports
+reports/*.csv
+reports/*.txt
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Test and coverage cache
+.pytest_cache/
+.coverage
+htmlcov/
