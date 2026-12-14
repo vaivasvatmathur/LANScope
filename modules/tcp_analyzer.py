@@ -6,21 +6,45 @@ import ipaddress
 
 def check_tcp_connection(target_ip, port, timeout=3):
     """
-    Test TCP connectivity to a target IP and port.
+    Tests TCP connectivity to a target IPv4 address and port.
+    Supports Windows, Linux and macOS.
     """
+
+    sock = None
 
     try:
         # Validate IPv4 address
-        ipaddress.IPv4Address(target_ip)
+        try:
+            ipaddress.IPv4Address(target_ip)
+        except ipaddress.AddressValueError:
+            raise ValueError("Please enter a valid IPv4 address.")
 
         # Validate port
-        if not isinstance(port, int) or not 1 <= port <= 65535:
-            raise ValueError("Port must be between 1 and 65535")
+        if (
+            isinstance(port, bool)
+            or not isinstance(port, int)
+            or not 1 <= port <= 65535
+        ):
+            raise ValueError("Port must be between 1 and 65535.")
+
+        # Validate timeout
+        if (
+            isinstance(timeout, bool)
+            or not isinstance(timeout, (int, float))
+            or not 0.1 <= timeout <= 30
+        ):
+            raise ValueError(
+                "Timeout must be between 0.1 and 30 seconds."
+            )
 
         start_time = time.perf_counter()
 
         # Create TCP socket
-        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock = socket.socket(
+            socket.AF_INET,
+            socket.SOCK_STREAM
+        )
+
         sock.settimeout(timeout)
 
         # Attempt TCP connection
@@ -28,7 +52,10 @@ def check_tcp_connection(target_ip, port, timeout=3):
 
         end_time = time.perf_counter()
 
-        response_time = round((end_time - start_time) * 1000, 2)
+        response_time = round(
+            (end_time - start_time) * 1000,
+            2
+        )
 
         if result == 0:
             status = "Open"
@@ -55,7 +82,7 @@ def check_tcp_connection(target_ip, port, timeout=3):
         }
 
     finally:
-        if 'sock' in locals():
+        if sock is not None:
             sock.close()
 
 
@@ -74,7 +101,7 @@ COMMON_TCP_PORTS = {
 
 def analyze_common_ports(target_ip, ports=None, timeout=3):
     """
-    Test a selected list of TCP ports on a destination.
+    Tests a selected list of TCP ports on a destination.
     """
 
     if ports is None:
@@ -98,7 +125,6 @@ def analyze_common_ports(target_ip, ports=None, timeout=3):
     return results
 
 
-
 if __name__ == "__main__":
 
     print("\nTCP Port Analyzer")
@@ -107,15 +133,23 @@ if __name__ == "__main__":
 
     choice = input("\nSelect option (1 or 2): ").strip()
 
-    target = input("Enter destination IPv4 address: ").strip()
+    target = input(
+        "Enter destination IPv4 address: "
+    ).strip()
 
     if choice == "1":
 
-        port_input = input("Enter TCP port number: ").strip()
+        port_input = input(
+            "Enter TCP port number: "
+        ).strip()
 
         try:
             port = int(port_input)
-            result = check_tcp_connection(target, port)
+
+            result = check_tcp_connection(
+                target,
+                port
+            )
 
             print("\nTCP Connectivity Report")
             print("=" * 45)
@@ -134,7 +168,14 @@ if __name__ == "__main__":
 
         print("\nTCP Multi-Port Analysis")
         print("=" * 75)
-        print(f"{'PORT':<10}{'SERVICE':<15}{'STATUS':<25}{'TIME (ms)':<15}")
+
+        print(
+            f"{'PORT':<10}"
+            f"{'SERVICE':<15}"
+            f"{'STATUS':<25}"
+            f"{'TIME (ms)':<15}"
+        )
+
         print("-" * 75)
 
         for result in results:
@@ -149,4 +190,3 @@ if __name__ == "__main__":
 
     else:
         print("Invalid option. Select 1 or 2.")
-

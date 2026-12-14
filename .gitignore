@@ -34,3 +34,9 @@ reports/*.txt
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Temporary and test virtual environments
+.venv*/
+
+# Local backup files
+app.py.backup

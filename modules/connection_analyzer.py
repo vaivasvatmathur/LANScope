@@ -13,14 +13,47 @@ def analyze_connections(
 
     A connection attempt is identified by a SYN packet
     without the ACK flag.
+
+    Returns:
+        dict: TCP statistics, repeated attempts,
+              multiple-port activity and reset counts.
     """
+
+    # Validate packet collection.
+    if not isinstance(packets, (list, tuple)):
+        raise ValueError("Packets must be provided as a list or tuple.")
+
+    # Validate repeated connection threshold.
+    if (
+        isinstance(repeated_threshold, bool)
+        or not isinstance(repeated_threshold, int)
+        or repeated_threshold < 1
+    ):
+        raise ValueError(
+            "Repeated threshold must be a positive integer."
+        )
+
+    # Validate port scan threshold.
+    if (
+        isinstance(port_scan_threshold, bool)
+        or not isinstance(port_scan_threshold, int)
+        or port_scan_threshold < 1
+    ):
+        raise ValueError(
+            "Port scan threshold must be a positive integer."
+        )
 
     connection_attempts = Counter()
     source_destination_ports = defaultdict(set)
     reset_counts = Counter()
+
     tcp_packet_count = 0
 
     for packet in packets:
+
+        # Ignore malformed packet records.
+        if not isinstance(packet, dict):
+            continue
 
         if packet.get("protocol") != "TCP":
             continue
@@ -35,9 +68,15 @@ def analyze_connections(
         if not source_ip or not destination_ip:
             continue
 
-        # Identify initial TCP connection attempts.
-        # SYN without ACK indicates a connection initiation.
+        # Validate destination port.
+        valid_port = (
+            isinstance(destination_port, int)
+            and not isinstance(destination_port, bool)
+            and 1 <= destination_port <= 65535
+        )
 
+        # Identify initial TCP connection attempts.
+        # SYN without ACK indicates connection initiation.
         if "S" in flags and "A" not in flags:
 
             connection_key = (
@@ -48,17 +87,16 @@ def analyze_connections(
 
             connection_attempts[connection_key] += 1
 
-            source_destination_ports[
-                (source_ip, destination_ip)
-            ].add(destination_port)
+            if valid_port:
+                source_destination_ports[
+                    (source_ip, destination_ip)
+                ].add(destination_port)
 
         # Identify TCP reset packets.
-
         if "R" in flags:
             reset_counts[source_ip] += 1
 
     # Find repeated connection attempts.
-
     repeated_attempts = []
 
     for connection, count in connection_attempts.items():
@@ -75,7 +113,6 @@ def analyze_connections(
             })
 
     # Find sources attempting connections to many ports.
-
     multiple_port_activity = []
 
     for connection, ports in source_destination_ports.items():

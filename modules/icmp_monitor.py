@@ -2,33 +2,64 @@
 import subprocess
 import re
 import ipaddress
+import platform
 
 
 def ping_device(target_ip, count=4, timeout_ms=1000):
     """
     Tests IPv4 connectivity using ICMP Echo Requests.
 
-    Uses the Windows ping utility.
+    Supports Windows, Linux and macOS.
     """
 
-    # Validate the destination IP address
+    # Validate destination IPv4 address
     try:
         ipaddress.IPv4Address(target_ip)
     except ipaddress.AddressValueError:
         raise ValueError("Please enter a valid IPv4 address.")
 
-    if not isinstance(count, int) or not 1 <= count <= 20:
+    if isinstance(count, bool) or not isinstance(count, int) or not 1 <= count <= 20:
         raise ValueError("Count must be between 1 and 20.")
 
-    if not isinstance(timeout_ms, int) or not 100 <= timeout_ms <= 10000:
+    if isinstance(timeout_ms, bool) or not isinstance(timeout_ms, int) or not 100 <= timeout_ms <= 10000:
         raise ValueError("Timeout must be between 100 and 10000 ms.")
 
-    command = [
-        "ping",
-        "-n", str(count),
-        "-w", str(timeout_ms),
-        target_ip
-    ]
+    operating_system = platform.system().lower()
+
+    # Build OS-specific ping command
+    if operating_system == "windows":
+
+        command = [
+            "ping",
+            "-n", str(count),
+            "-w", str(timeout_ms),
+            target_ip
+        ]
+
+    elif operating_system == "linux":
+
+        timeout_seconds = max(1, (timeout_ms + 999) // 1000)
+
+        command = [
+            "ping",
+            "-c", str(count),
+            "-W", str(timeout_seconds),
+            target_ip
+        ]
+
+    elif operating_system == "darwin":
+
+        command = [
+            "ping",
+            "-c", str(count),
+            "-W", str(timeout_ms),
+            target_ip
+        ]
+
+    else:
+        raise RuntimeError(
+            f"Unsupported operating system: {platform.system()}"
+        )
 
     try:
 
@@ -41,12 +72,22 @@ def ping_device(target_ip, count=4, timeout_ms=1000):
 
         output = result.stdout + result.stderr
 
-        # Count received Echo Replies
-        replies = re.findall(
-            r"Reply from .*?: bytes=",
-            output,
-            re.IGNORECASE
-        )
+        # Count successful Echo Replies
+        if operating_system == "windows":
+
+            replies = re.findall(
+                r"Reply from .*?: bytes=",
+                output,
+                re.IGNORECASE
+            )
+
+        else:
+
+            replies = re.findall(
+                r"bytes from ",
+                output,
+                re.IGNORECASE
+            )
 
         received = len(replies)
 
@@ -56,27 +97,47 @@ def ping_device(target_ip, count=4, timeout_ms=1000):
         )
 
         # Extract average response time
-        average_match = re.search(
-            r"Average\s*=\s*(\d+)ms",
-            output,
-            re.IGNORECASE
-        )
+        if operating_system == "windows":
+
+            average_match = re.search(
+                r"Average\s*=\s*(\d+)ms",
+                output,
+                re.IGNORECASE
+            )
+
+        else:
+
+            average_match = re.search(
+                r"=\s*[\d.]+/([\d.]+)/[\d.]+/",
+                output
+            )
 
         average_latency = (
-            int(average_match.group(1))
+            round(float(average_match.group(1)), 2)
             if average_match
             else None
         )
 
         # Extract individual response times
-        response_times = re.findall(
-            r"time[=<]\s*(\d+)ms",
-            output,
-            re.IGNORECASE
-        )
+        if operating_system == "windows":
+
+            response_times = re.findall(
+                r"time[=<]\s*(\d+)ms",
+                output,
+                re.IGNORECASE
+            )
+
+        else:
+
+            response_times = re.findall(
+                r"time[=<]\s*([\d.]+)\s*ms",
+                output,
+                re.IGNORECASE
+            )
 
         response_times = [
-            int(value) for value in response_times
+            float(value) if "." in value else int(value)
+            for value in response_times
         ]
 
         return {
@@ -94,7 +155,9 @@ def ping_device(target_ip, count=4, timeout_ms=1000):
         raise RuntimeError("Ping operation timed out.")
 
     except FileNotFoundError:
-        raise RuntimeError("Windows ping utility was not found.")
+        raise RuntimeError(
+            "Ping utility was not found. Make sure it is installed."
+        )
 
 
 if __name__ == "__main__":

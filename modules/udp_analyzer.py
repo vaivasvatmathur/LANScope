@@ -6,20 +6,51 @@ import ipaddress
 
 def send_udp_message(target_ip, port, message, timeout=3):
     """
-    Send a UDP message and wait for a response.
+    Sends a UDP message and waits for a response.
+
+    Supports Windows, Linux and macOS.
     """
+
+    client = None
 
     try:
         # Validate IPv4 address
-        ipaddress.IPv4Address(target_ip)
+        try:
+            ipaddress.IPv4Address(target_ip)
+        except ipaddress.AddressValueError:
+            raise ValueError("Please enter a valid IPv4 address.")
 
         # Validate port
-        if not isinstance(port, int) or not 1 <= port <= 65535:
-            raise ValueError("Port must be between 1 and 65535")
+        if (
+            isinstance(port, bool)
+            or not isinstance(port, int)
+            or not 1 <= port <= 65535
+        ):
+            raise ValueError("Port must be between 1 and 65535.")
 
+        # Validate message
         if not isinstance(message, str) or not message.strip():
-            raise ValueError("Message cannot be empty")
+            raise ValueError("Message cannot be empty.")
 
+        # Encode message
+        encoded_message = message.encode("utf-8")
+
+        if len(encoded_message) > 65507:
+            raise ValueError(
+                "UDP message exceeds the maximum IPv4 payload size."
+            )
+
+        # Validate timeout
+        if (
+            isinstance(timeout, bool)
+            or not isinstance(timeout, (int, float))
+            or not 0.1 <= timeout <= 30
+        ):
+            raise ValueError(
+                "Timeout must be between 0.1 and 30 seconds."
+            )
+
+        # Create UDP socket
         client = socket.socket(
             socket.AF_INET,
             socket.SOCK_DGRAM
@@ -31,24 +62,28 @@ def send_udp_message(target_ip, port, message, timeout=3):
 
         # Send UDP datagram
         client.sendto(
-            message.encode("utf-8"),
+            encoded_message,
             (target_ip, port)
         )
 
         # Receive server response
-        data, server_address = client.recvfrom(1024)
+        data, server_address = client.recvfrom(65507)
 
         end_time = time.perf_counter()
 
         response_time = round(
-            (end_time - start_time) * 1000, 2
+            (end_time - start_time) * 1000,
+            2
         )
 
         return {
             "target_ip": target_ip,
             "port": port,
             "sent_message": message,
-            "received_message": data.decode("utf-8", errors="replace"),
+            "received_message": data.decode(
+                "utf-8",
+                errors="replace"
+            ),
             "status": "Response received",
             "response_time_ms": response_time
         }
@@ -62,16 +97,17 @@ def send_udp_message(target_ip, port, message, timeout=3):
             "status": "Timeout - No response received",
             "response_time_ms": None
         }
+
     except ConnectionResetError as error:
         return {
-        "target_ip": target_ip,
-        "port": port,
-        "sent_message": message,
-        "received_message": None,
-        "status": "Port Unreachable - No UDP response",
-        "response_time_ms": None,
-        "message": str(error)
-    }
+            "target_ip": target_ip,
+            "port": port,
+            "sent_message": message,
+            "received_message": None,
+            "status": "Port Unreachable - No UDP response",
+            "response_time_ms": None,
+            "message": str(error)
+        }
 
     except (ValueError, OSError) as error:
         return {
@@ -85,15 +121,19 @@ def send_udp_message(target_ip, port, message, timeout=3):
         }
 
     finally:
-        if 'client' in locals():
+        if client is not None:
             client.close()
 
 
 if __name__ == "__main__":
 
-    target = input("Enter destination IPv4 address: ").strip()
+    target = input(
+        "Enter destination IPv4 address: "
+    ).strip()
 
-    message = input("Enter UDP message: ").strip()
+    message = input(
+        "Enter UDP message: "
+    ).strip()
 
     result = send_udp_message(
         target,
