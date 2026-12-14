@@ -10,6 +10,44 @@ The application provides a dashboard where users can view information about thei
 
 LANScope runs locally on the user's computer, so each person can monitor their own network instead of relying on a remotely hosted server.
 
+## Screenshots
+
+### Dashboard Overview
+
+![LANScope Dashboard](screenshots/dashboard.png)
+
+### Network Information
+
+![Network Information](screenshots/network-information.png)
+
+### Network Monitoring
+
+![ICMP Monitor](screenshots/icmp-monitor.png)
+
+![TCP Port Analyzer](screenshots/tcp-port-analyzer.png)
+
+![Network Traffic Analysis](screenshots/network-traffic-analysis.png)
+
+### Packet Analysis
+
+![Network Packet Analysis](screenshots/network-packet-analysis.png)
+
+![Network Packet Analysis - Details](screenshots/network-packet-analysis-1.png)
+
+![Network Packet Analysis - Additional View](screenshots/network-packet-analysis-2.png)
+
+### Network Diagnostics
+
+![DNS Resolution Analysis](screenshots/dns-resolution-analysis.png)
+
+![Network Performance](screenshots/network-performance.png)
+
+### Security and Reports
+
+![Network Security Checks](screenshots/network-security-checks.png)
+
+![Traffic Logging Report](screenshots/traffic-logging-report.png)
+
 ## Features
 
 - **Network Information:** View active network interfaces, IP addresses, MAC addresses, subnet masks, and connection details.
