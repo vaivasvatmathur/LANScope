@@ -135,7 +135,7 @@ LANScope/
 
 ## Installation and Setup
 
-LANScope runs locally on your computer. You don't need to deploy it to a cloud server or create an account to use the dashboard.
+LANScope runs locally on your computer. You don't need to create an account to use the dashboard.
 
 ### Prerequisites
 
@@ -274,20 +274,6 @@ Here are a few issues you might encounter while setting up or using LANScope.
 | DNS lookup fails | Check your internet connection and DNS configuration. |
 | Traceroute does not reach the destination | Some routers or firewalls may block or ignore traceroute probes. |
 
-## Known Limitations
-
-LANScope is intended for learning, basic network monitoring, and troubleshooting. It is not a replacement for professional network monitoring or security products.
-
-A few things worth keeping in mind:
-
-- Packet capture depends on operating system permissions and available capture drivers.
-- Some networks restrict ARP discovery, ICMP traffic, or traceroute probes.
-- TCP and UDP results depend on the destination, firewall rules, and network conditions.
-- Security checks examine selected traffic patterns and service ports. They do not constitute a complete security audit or vulnerability assessment.
-- Performance measurements can vary with network congestion and other environmental conditions.
-- Linux and macOS compatibility has been reviewed in code but has not yet been confirmed through runtime testing.
-- LANScope currently focuses on local, interactive use rather than centralised monitoring of multiple networks.
-
 ## Running Tests
 
 LANScope includes automated unit tests for important parts of the application, including input validation, traffic analysis, device discovery, and report generation.
@@ -308,28 +294,8 @@ The current automated test suite contains 41 tests.
 
 The project also includes individual test scripts used during manual feature testing.
 
-## Development
-
-LANScope is an ongoing personal project developed to strengthen my understanding of computer networking and Python-based application development.
-
-The project has involved working with network interfaces, packet capture, socket programming, system-level networking commands, data processing, and dashboard development.
-
-There is still room to improve the application, particularly in cross-platform testing, additional diagnostics, and usability.
-
-## Contributing
-
-Suggestions, bug reports, and improvements are welcome.
-
-If you find an issue or have an idea for improving LANScope, feel free to open an issue in the GitHub repository.
-
-For larger changes, it is helpful to discuss the proposed improvement before submitting a pull request.
-
 ## Author
 
 **Vaivasvat Mathur**
 
 - GitHub: [@vaivasvatmathur](https://github.com/vaivasvatmathur)
-
----
-
-*Built as a hands-on project to explore networking concepts through practical implementation.*
